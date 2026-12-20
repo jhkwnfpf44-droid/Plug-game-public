@@ -2,7 +2,7 @@
 
 **220V 멀티탭 클리커 웹 게임** — 콘센트에 플러그를 꽂고 뽑으며 전력을 모아 멀티탭을 키워 나가는 손맛 클리커 게임입니다.
 
-🔗 **바로 플레이:** https://jhkwnfpf44-droid.github.io/plug-game/
+🔗 **바로 플레이:** https://jhkwnfpf44-droid.github.io/Plug-game-public/
 
 ## 게임 소개
 
@@ -46,7 +46,7 @@ window.PLUG_BILLING = {
 
 ## 실행 방법
 
-- **온라인:** https://jhkwnfpf44-droid.github.io/plug-game/
+- **온라인:** https://jhkwnfpf44-droid.github.io/Plug-game-public/
 - **로컬:** `index.html` 파일을 브라우저로 열면 됩니다. 별도 빌드나 서버가 필요 없습니다.
 
 ## 라이선스
