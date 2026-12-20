@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFD426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>콘센트 꽂뽑기</title>
+<style>
+:root {
+  --bg: #FFD426;
+  --panel: #FFFDF7;
+  --panel-line: #181A1F;
+  --ink: #181A1F;
+  --ink-muted: #555961;
+  --socket-rim: #E9ECEF;
+  --socket-well: #DFE3E8;
+  --socket-hole: #14161A;
+  --bolt: #FFAE00;
+  --bolt-glow: rgba(255, 212, 38, 0.85);
+  --danger: #FF3B30;
+  --fever: #FF5500;
+  --ok: #00A859;
+  --reflex: #007AFF;
+  --surface: rgba(255, 253, 247, 0.95);
+  --surface-alt: #F3EFE2;
+  --shadow-hard: 0 5px 0 #181A1F;
+  --shadow-sm: 0 3px 0 #181A1F;
+  --anim-speed: 220ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121519;
+    --panel: #1F242C;
+    --panel-line: #FFD426;
+    --ink: #F5F7FA;
+    --ink-muted: #9BA3B0;
+    --socket-rim: #2D323B;
+    --socket-well: #1A1E24;
+    --socket-hole: #090A0C;
+    --bolt: #FFD426;
+    --bolt-glow: rgba(255, 212, 38, 0.65);
+    --surface: rgba(31, 36, 44, 0.96);
+    --surface-alt: #171B21;
+    --shadow-hard: 0 5px 0 #090A0C;
+    --shadow-sm: 0 3px 0 #090A0C;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+}
+
+body {
+  background-image: radial-gradient(rgba(0,0,0,0.06) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+  transition: background-color 240ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-image: radial-gradient(rgba(255,212,38,0.055) 1.5px, transparent 1.5px);
+  }
+}
+
+body.shake { animation: screenShake 140ms linear; }
+body.fever {
+  background-color: #FF5500;
+  animation: feverGlow 380ms ease-in-out infinite alternate;
+}
+@media (prefers-color-scheme: dark) {
+  body.fever { background-color: #3E1504; }
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -1px); }
+}
+@keyframes feverGlow {
+  from { box-shadow: inset 0 0 0 0 rgba(255, 224, 40, 0); }
+  to { box-shadow: inset 0 0 58px 10px rgba(255, 224, 40, 0.45); }
+}
+
+.app {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 860px) {
+  .app {
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1.16fr 0.84fr;
+    grid-template-rows: auto auto 1fr;
+    gap: 12px 18px;
+    align-items: start;
+  }
+  .topbar, .mode-strip { grid-column: 1 / -1; }
+  .left-col, .right-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+}
+@media (max-width: 859px) {
+  .left-col, .right-col { display: contents; }
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.brand h1 {
+  margin: 0;
+  font-family: 'Black Han Sans', 'Do Hyeon', sans-serif;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ver-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  background: #181A1F;
+  color: #FFD426;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  .ver-pill { background: #FFD426; color: #181A1F; }
+}
+.brand .rank {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.fever .brand h1, body.fever .brand .rank { color: #FFFDF7; }
+
+.topbar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2.5px solid var(--panel-line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'Do Hyeon', sans-serif;
+  font-size: 13px;
+  padding: 0 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 70ms ease, box-shadow 70ms ease;
+}
+.icon-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #181A1F; }
+.icon-btn.armed { background: var(--danger); color: #fff; border-color: #181A1F; }
+
+/* Mode Switcher */
+.mode-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--surface);
+  border: 3px solid var(--panel-line);
+  border-radius: 16px;
+  padding: 5px;
+  box-shadow: var(--shadow-sm);
+}
+.mode-btn {
+  min-height: 44px;
+  border: 2px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: 'Do Hyeon', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 100ms ease;
+  padding: 0 4px;
+}
+.mode-btn.active {
+  background: #181A1F;
+  color: #FFD426;
+  border-color: #181A1F;
+}
+@media (prefers-color-scheme: dark) {
+  .mode-btn.active { background: #FFD426; color: #181A1F; border-color: #FFD426; }
+}
+
+/* HUD */
+.hud {
+  background: var(--surface);
+  border: 3px solid var(--panel-line);
+  border-radius: 18px;
+  padding: 11px 13px;
+  box-shadow: var(--shadow-hard);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.power-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.power-main { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.bolt-icon { width: 26px; height: 26px; flex-shrink: 0; }
+.power-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.power-unit { font-family: 'Do Hyeon', sans-serif; font-size: 15px; color: var(--ink-muted); }
+
+.badge-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.level-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #181A1F; color: #FFD426;
+  padding: 5px 10px; border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800;
+}
+@media (prefers-color-scheme: dark) {
+  .level-badge { background: #FFD426; color: #181A1F; }
+}
+.core-badge {
+  display: none;
+  background: #7C3AED; color: #FFF;
+  padding: 5px 9px; border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800;
+}
+.core-badge.show { display: inline-flex; }
+
+.meters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.meter-box { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.level-meta {
+  display: flex; justify-content: space-between;
+  font-size: 11px; font-weight: 700; color: var(--ink-muted); white-space: nowrap;
+}
+.bar-track {
+  height: 10px; width: 100%; border-radius: 999px;
+  background: rgba(24,26,31,0.14); overflow: hidden;
+  border: 2px solid var(--panel-line);
+}
+@media (prefers-color-scheme: dark) {
+  .bar-track { background: rgba(255,255,255,0.12); }
+}
+.bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #FF9900, #FFE047);
+  transition: width 90ms ease-out;
+}
+.bar-fill.heat { background: linear-gradient(90deg, #FF9500, #FF2D55); }
+.bar-fill.fever-active { background: linear-gradient(90deg, #FFF700, #FF4500); }
+.bar-fill.timer { background: linear-gradient(90deg, #007AFF, #34C759); }
+.bar-fill.timer-low { background: linear-gradient(90deg, #FF3B30, #FF9500); }
+
+/* Stage */
+.stage {
+  position: relative;
+  min-height: 328px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 3px solid var(--panel-line);
+  border-radius: 24px;
+  box-shadow: var(--shadow-hard);
+  padding: 46px 12px 16px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.stage-status {
+  position: absolute; top: 11px; left: 14px; right: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; gap: 6px; z-index: 6;
+}
+.chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 800;
+  padding: 4px 9px; border-radius: 9px;
+  border: 2px solid var(--panel-line);
+  background: var(--bg); color: var(--ink);
+  transition: transform 80ms ease;
+}
+@media (prefers-color-scheme: dark) {
+  .chip { background: #14171B; color: #FFD426; }
+}
+.chip.combo-hot { background: #FF4D00; color: #fff; border-color: #181A1F; transform: scale(1.06); }
+.chip.fever-chip { background: #FF2D55; color: #fff; border-color: #181A1F; animation: chipPulse 360ms ease-in-out infinite alternate; }
+@keyframes chipPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+.screw {
+  position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  background: #C5CBD3; border: 2px solid #59606B; pointer-events: none;
+}
+.screw::after {
+  content: ''; position: absolute; top: 50%; left: 1px; right: 1px;
+  height: 1.5px; background: #59606B; transform: translateY(-50%) rotate(-32deg);
+}
+.screw.tl { top: 9px; left: 9px; }
+.screw.tr { top: 9px; right: 9px; }
+.screw.bl { bottom: 9px; left: 9px; }
+.screw.br { bottom: 9px; right: 9px; }
+
+/* Lightning SVG overlay */
+.arc-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.strip-wrap {
+  position: relative; width: 100%;
+  display: flex; align-items: center; justify-content: center; z-index: 3;
+}
+.strip {
+  display: grid; gap: 12px; justify-content: center; align-items: center;
+  width: 100%; max-width: 390px;
+}
+.strip.count-1 { grid-template-columns: 1fr; max-width: 210px; }
+.strip.count-2 { grid-template-columns: 1fr 1fr; max-width: 350px; }
+.strip.count-3 { grid-template-columns: 1fr 1fr; max-width: 340px; }
+.strip.count-3 .slot:last-child { grid-column: 1 / -1; justify-self: center; }
+.strip.count-4 { grid-template-columns: 1fr 1fr; max-width: 340px; }
+
+.slot {
+  position: relative;
+  width: 100%; aspect-ratio: 1 / 1;
+  max-width: 196px; max-height: 196px;
+  margin: 0 auto;
+  border-radius: 28px;
+  background: var(--socket-rim);
+  border: 3.5px solid #181A1F;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,0.08), 0 6px 0 rgba(0,0,0,0.16);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0;
+  transition: transform var(--anim-speed) cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 120ms ease;
+  overflow: visible;
+}
+.strip.count-2 .slot, .strip.count-3 .slot, .strip.count-4 .slot {
+  max-width: 150px; max-height: 150px; border-radius: 22px;
+}
+.slot.plugged {
+  transform: scale(0.94);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12), 0 0 0 5px var(--bolt-glow);
+}
+.slot.golden {
+  border-color: #FF8800;
+  background: linear-gradient(145deg, #FFF39E, #FFD426);
+  box-shadow: 0 0 0 4px #FF9900, 0 0 22px rgba(255, 180, 0, 0.9);
+  animation: goldBounce 460ms ease-in-out infinite alternate;
+}
+.slot.target {
+  border-color: #007AFF;
+  background: linear-gradient(145deg, #CFE6FF, #70B5FF);
+  box-shadow: 0 0 0 5px rgba(0,122,255,0.65), 0 0 24px rgba(0,122,255,0.8);
+  animation: goldBounce 380ms ease-in-out infinite alternate;
+}
+@keyframes goldBounce { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+.gold-tag {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: #FF3B30; color: #fff;
+  font-family: 'Black Han Sans', sans-serif; font-size: 11px;
+  padding: 2px 8px; border-radius: 999px; border: 2px solid #181A1F;
+  white-space: nowrap; z-index: 8; pointer-events: none;
+}
+.gold-tag.blue { background: #007AFF; }
+
+.well {
+  position: relative; width: 72%; height: 72%; border-radius: 50%;
+  background: var(--socket-well);
+  border: 2.5px solid rgba(24,26,31,0.25);
+  box-shadow: inset 0 8px 14px rgba(0,0,0,0.18);
+  display: flex; align-items: center; justify-content: center; gap: 24%;
+}
+.hole { width: 17%; height: 17%; border-radius: 50%; background: var(--socket-hole); box-shadow: inset 0 2px 4px rgba(0,0,0,0.75); }
+.clip {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 18%; height: 9%; background: #A9B1BC; border: 1.5px solid #59606B; border-radius: 3px;
+}
+.clip.top { top: 4%; }
+.clip.bot { bottom: 4%; }
+
+.plug {
+  position: absolute; width: 68%; height: 68%;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  transform: translate(32%, -42%) rotate(15deg) scale(1.06);
+  transition: transform var(--anim-speed) cubic-bezier(0.22, 1.28, 0.36, 1), filter var(--anim-speed) ease;
+  filter: drop-shadow(0 10px 8px rgba(0,0,0,0.3));
+  z-index: 5;
+}
+.slot.plugged .plug {
+  transform: translate(0, 0) rotate(0deg) scale(1);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35));
+}
+.plug svg { width: 100%; height: 100%; overflow: visible; }
+.slot.plugged .pins-group { opacity: 0; }
+
+.stage-foot { margin-top: 12px; text-align: center; z-index: 4; pointer-events: none; }
+.action-label { font-family: 'Black Han Sans', 'Do Hyeon', sans-serif; font-size: 20px; }
+.action-sub { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+
+/* Stage overlays (Breaker / Arcade Start-End / Offline bonus) */
+.overlay {
+  position: absolute; inset: 0;
+  background: rgba(18, 21, 25, 0.88);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 11px; z-index: 20; padding: 20px; text-align: center; color: #FFFDF7;
+}
+.overlay.open { display: flex; }
+.ov-title {
+  font-family: 'Black Han Sans', sans-serif; font-size: 27px; color: #FFD426;
+  text-shadow: 0 3px 0 #000;
+}
+.ov-big {
+  font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 900; color: #FFFDF7;
+}
+.ov-grade {
+  display: inline-block; padding: 4px 16px; border-radius: 999px;
+  background: #FF3B30; color: #fff; border: 3px solid #FFD426;
+  font-family: 'Black Han Sans', sans-serif; font-size: 24px;
+}
+.ov-sub { font-size: 13px; font-weight: 600; color: #E2E6EC; max-width: 300px; line-height: 1.45; }
+.ov-btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.ov-btn {
+  min-height: 46px; min-width: 116px;
+  border-radius: 13px; border: 3px solid #181A1F;
+  background: #FFD426; color: #181A1F;
+  font-family: 'Black Han Sans', sans-serif; font-size: 16px;
+  padding: 0 16px; cursor: pointer; box-shadow: 0 4px 0 #000;
+}
+.ov-btn.alt { background: #FFFDF7; color: #181A1F; }
+.ov-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+.copy-box {
+  display: none; width: 100%; max-width: 280px;
+  background: #0F1216; color: #FFD426; border: 2px solid #FFD426;
+  border-radius: 10px; padding: 8px 10px; font-size: 12px;
+  font-family: 'JetBrains Mono', monospace; line-height: 1.4;
+  white-space: pre-line; text-align: left;
+  user-select: text; -webkit-user-select: text;
+}
+.copy-box.show { display: block; }
+
+.breaker-switch {
+  width: 112px; height: 132px; border-radius: 18px;
+  background: #2C323B; border: 4px solid #FFD426;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 12px; cursor: pointer; box-shadow: 0 8px 0 #000;
+}
+.breaker-lever {
+  width: 68px; height: 50px; border-radius: 10px;
+  background: #FF3B30; border: 3px solid #181A1F; color: #fff;
+  font-family: 'Black Han Sans', sans-serif; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.breaker-switch:active .breaker-lever { transform: translateY(-48px); background: #00A859; }
+
+/* FX */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 12; }
+.float-bolt {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace; font-weight: 900; font-size: 17px;
+  color: #181A1F; background: #FFD426; border: 2px solid #181A1F;
+  border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+  animation: floatUp 660ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+.float-bolt.crit { background: #FF3B30; color: #FFFDF7; font-size: 20px; border-color: #FFD426; }
+.float-bolt.miss { background: #222; color: #FF5E5E; border-color: #FF3B30; }
+@keyframes floatUp {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+  24% { opacity: 1; transform: translate(-50%, -22px) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -82px) scale(0.9); }
+}
+.spark-dot {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  background: #FFD426; border: 1.5px solid #FF6B00;
+  animation: sparkFly 400ms ease-out forwards;
+}
+@keyframes sparkFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+}
+.level-banner {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  background: #181A1F; color: #FFD426; border: 3px solid #FFD426;
+  padding: 9px 20px; border-radius: 16px;
+  font-family: 'Black Han Sans', sans-serif; font-size: 22px;
+  white-space: nowrap; opacity: 0; pointer-events: none; z-index: 16;
+}
+.level-banner.show { animation: bannerPop 920ms cubic-bezier(0.18, 1.4, 0.32, 1) forwards; }
+@keyframes bannerPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  75% { opacity: 1; transform: translate(-50%, -56%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -80%) scale(0.9); }
+}
+
+/* Right Dock */
+.dock {
+  background: var(--surface);
+  border: 3px solid var(--panel-line);
+  border-radius: 20px; padding: 10px;
+  box-shadow: var(--shadow-hard);
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.tab-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.tab-btn {
+  min-height: 44px; border: 2px solid var(--panel-line);
+  border-radius: 10px; background: var(--surface-alt); color: var(--ink);
+  font-family: 'Do Hyeon', sans-serif; font-size: 12px;
+  cursor: pointer; position: relative; padding: 0 2px;
+}
+.tab-btn.shop-tab { border-color: #D97706; }
+.tab-btn.active { background: #181A1F; color: #FFD426; }
+@media (prefers-color-scheme: dark) {
+  .tab-btn.active { background: #FFD426; color: #181A1F; }
+}
+.tab-dot {
+  position: absolute; top: 5px; right: 6px; width: 8px; height: 8px;
+  border-radius: 50%; background: #FF3B30; display: none;
+}
+.tab-dot.show { display: block; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.upgrades { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.upg-btn {
+  min-height: 82px; border: 2.5px solid var(--panel-line);
+  border-radius: 14px; background: var(--surface-alt); color: var(--ink);
+  padding: 9px 10px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 3px;
+  box-shadow: 0 3px 0 #181A1F; min-width: 0;
+  transition: transform 70ms ease, box-shadow 70ms ease, opacity 120ms ease;
+}
+.upg-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #181A1F; }
+.upg-btn:disabled { opacity: 0.52; cursor: default; }
+.upg-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.upg-title { font-family: 'Do Hyeon', sans-serif; font-size: 15px; }
+.upg-lv {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800;
+  padding: 1px 6px; border-radius: 6px; background: rgba(24,26,31,0.12);
+}
+@media (prefers-color-scheme: dark) {
+  .upg-lv { background: rgba(255,212,38,0.18); color: #FFD426; }
+}
+.upg-desc { font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+.upg-cost { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #D97706; }
+@media (prefers-color-scheme: dark) { .upg-cost { color: #FFD426; } }
+
+.list-grid { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; }
+.ach-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface-alt); border: 2px solid var(--panel-line);
+  border-radius: 12px; padding: 8px 10px;
+}
+.ach-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ach-name { font-family: 'Do Hyeon', sans-serif; font-size: 14px; }
+.ach-desc { font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+.claim-btn {
+  min-width: 68px; min-height: 44px; border-radius: 10px;
+  border: 2px solid #181A1F; background: #FFD426; color: #181A1F;
+  font-family: 'Do Hyeon', sans-serif; font-size: 13px; padding: 0 10px; cursor: pointer; flex-shrink: 0;
+}
+.claim-btn.done { background: transparent; color: var(--ink-muted); border-style: dashed; cursor: default; }
+.claim-btn.locked { background: rgba(24,26,31,0.08); color: var(--ink-muted); cursor: default; }
+
+.skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; max-height: 290px; overflow-y: auto; }
+.skin-card {
+  min-height: 58px; border: 2.5px solid var(--panel-line);
+  border-radius: 12px; background: var(--surface-alt); color: var(--ink);
+  padding: 7px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left;
+}
+.skin-card.selected { background: #181A1F; color: #FFD426; }
+@media (prefers-color-scheme: dark) {
+  .skin-card.selected { background: #FFD426; color: #181A1F; }
+}
+.skin-card:disabled { opacity: 0.48; cursor: default; }
+.skin-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid #181A1F; flex-shrink: 0; }
+.skin-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.skin-name { font-family: 'Do Hyeon', sans-serif; font-size: 13px; }
+.skin-req { font-size: 10.5px; opacity: 0.8; }
+
+.prestige-box {
+  background: var(--surface-alt);
+  border: 2.5px solid var(--panel-line);
+  border-radius: 15px;
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.prestige-title { font-family: 'Black Han Sans', sans-serif; font-size: 17px; }
+.prestige-desc { font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+.prestige-btn {
+  min-height: 48px; border-radius: 12px;
+  border: 2.5px solid #181A1F; background: #7C3AED; color: #fff;
+  font-family: 'Black Han Sans', sans-serif; font-size: 15px;
+  cursor: pointer; box-shadow: 0 3px 0 #181A1F;
+}
+.prestige-btn:disabled { opacity: 0.45; cursor: default; }
+
+.shop-note {
+  font-size: 11px; color: var(--ink-muted); line-height: 1.4;
+  background: var(--surface-alt); border: 1.5px dashed var(--panel-line);
+  border-radius: 10px; padding: 7px 9px; margin-bottom: 8px;
+}
+.shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.shop-card {
+  min-height: 92px; border: 2.5px solid var(--panel-line);
+  border-radius: 14px; background: var(--surface-alt); color: var(--ink);
+  padding: 9px 10px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+  box-shadow: 0 3px 0 #181A1F; min-width: 0;
+}
+.shop-card:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #181A1F; }
+.shop-card:disabled { opacity: 0.6; cursor: default; }
+.shop-name { font-family: 'Do Hyeon', sans-serif; font-size: 14px; line-height: 1.15; }
+.shop-desc { font-size: 10.5px; color: var(--ink-muted); font-weight: 600; line-height: 1.3; }
+.shop-price {
+  display: inline-flex; align-self: flex-start;
+  background: #181A1F; color: #FFD426; border-radius: 8px;
+  padding: 3px 8px; font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px; font-weight: 800;
+}
+@media (prefers-color-scheme: dark) {
+  .shop-price { background: #FFD426; color: #181A1F; }
+}
+.shop-card.owned .shop-price { background: #00A859; color: #fff; }
+.ad-banner {
+  width: 100%; border: 2px dashed rgba(24,26,31,0.35);
+  border-radius: 12px; padding: 9px 12px;
+  background: rgba(255,253,247,0.72); color: var(--ink-muted);
+  font-size: 11.5px; font-weight: 700; text-align: center;
+  cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+  .ad-banner { background: rgba(31,36,44,0.8); border-color: rgba(255,212,38,0.3); }
+}
+.ad-banner.hidden { display: none; }
+.vip-badge {
+  display: none; background: #FF3B30; color: #fff;
+  padding: 5px 8px; border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 800;
+}
+.vip-badge.show { display: inline-flex; }
+
+.stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.stat-box {
+  background: var(--surface); border: 2.5px solid var(--panel-line);
+  border-radius: 13px; padding: 7px 5px; text-align: center; min-width: 0;
+}
+.stat-k { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.stat-v { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 800; margin-top: 1px; }
+
+.toast {
+  position: fixed; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #181A1F; color: #FFD426; border: 2px solid #FFD426;
+  padding: 10px 18px; border-radius: 999px;
+  font-family: 'Do Hyeon', sans-serif; font-size: 14px;
+  opacity: 0; transition: all 220ms ease; z-index: 99; pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>콘센트 꽂뽑기 <span class="ver-pill">v3.5</span></h1>
+        <div class="rank" id="rankLabel">동네 충전기</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="soundBtn" type="button">소리 ON</button>
+        <button class="icon-btn" id="resetBtn" type="button">초기화</button>
+      </div>
+    </header>
+
+    <nav class="mode-strip" aria-label="게임 모드 선택">
+      <button class="mode-btn active" type="button" data-mode="classic">무한 발전</button>
+      <button class="mode-btn" type="button" data-mode="blitz">30초 타임어택</button>
+      <button class="mode-btn" type="button" data-mode="reflex">반사신경</button>
+    </nav>
+
+    <div class="left-col">
+      <section class="hud" aria-label="전력 및 상태">
+        <div class="power-row">
+          <div class="power-main">
+            <svg class="bolt-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13.5 1.5 3.5 13.5h7l-1 9 11-12.5h-7l0-8.5z" fill="#FFD426" stroke="#181A1F" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="power-val" id="powerVal">0</span>
+            <span class="power-unit" id="powerUnit">⚡</span>
+          </div>
+          <div class="badge-group">
+            <span class="vip-badge" id="vipBadge">VIP</span>
+            <span class="core-badge" id="coreBadge">코어 0</span>
+            <span class="level-badge" id="levelBadge">Lv.1 · 1.0x</span>
+          </div>
+        </div>
+
+        <div class="meters">
+          <div class="meter-box">
+            <div class="level-meta">
+              <span id="leftMeterLabel">0 / 6회</span>
+              <span id="leftMeterRight">220ms</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="xpFill"></div></div>
+          </div>
+
+          <div class="meter-box">
+            <div class="level-meta">
+              <span id="rightMeterLabel">과열 0%</span>
+              <span id="rightMeterRight">피버 3x</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill heat" id="heatFill"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <main class="stage" id="stage" aria-label="멀티탭 게임판">
+        <div class="screw tl"></div>
+        <div class="screw tr"></div>
+        <div class="screw bl"></div>
+        <div class="screw br"></div>
+
+        <svg class="arc-svg" id="arcSvg" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <div class="stage-status">
+          <div class="chip" id="comboChip">콤보 x1</div>
+          <div class="chip" id="stripChip">1구 · 대기</div>
+        </div>
+
+        <div class="strip-wrap">
+          <div class="strip count-1" id="strip"></div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="action-label" id="actionLabel">탭해서 꽂기!</div>
+          <div class="action-sub" id="actionSub">빠르게 연타하면 과열 피버가 터져요</div>
+        </div>
+
+        <!-- Breaker Jackpot -->
+        <div class="overlay" id="breakerPop" role="dialog">
+          <div class="ov-title">두꺼비집 떨어짐!</div>
+          <div class="ov-sub">스위치를 위로 올려서 잭팟 전력을 받으세요</div>
+          <button class="breaker-switch" id="breakerBtn" type="button">
+            <span class="breaker-lever">OFF</span>
+          </button>
+        </div>
+
+        <!-- Mode Start / Result Overlay -->
+        <div class="overlay" id="modeOverlay" role="dialog">
+          <div class="ov-title" id="moTitle">30초 타임어택</div>
+          <div class="ov-big" id="moScore" style="display:none">0</div>
+          <div class="ov-grade" id="moGrade" style="display:none">S</div>
+          <div class="ov-sub" id="moSub">4구 멀티탭을 30초 동안 미친 듯이 꽂고 뽑으세요!</div>
+          <div class="copy-box" id="moCopyBox"></div>
+          <div class="ov-btn-row">
+            <button class="ov-btn" id="moStartBtn" type="button">시작하기</button>
+          </div>
+        </div>
+
+        <!-- Offline Earnings Overlay -->
+        <div class="overlay" id="offlineOverlay" role="dialog">
+          <div class="ov-title">자동 발전 완료!</div>
+          <div class="ov-big" id="offGain">+0 ⚡</div>
+          <div class="ov-sub" id="offSub">자리를 비운 동안 자동 꽂뽑기가 전력을 모았어요.</div>
+          <button class="ov-btn" id="offClaimBtn" type="button">모두 받기</button>
+        </div>
+
+        <!-- Test Checkout Overlay -->
+        <div class="overlay" id="checkoutOverlay" role="dialog" aria-label="테스트 결제 창">
+          <div class="ov-title">테스트 결제 확인</div>
+          <div class="ov-big" id="ckPrice" style="font-size:32px">₩0</div>
+          <div class="ov-sub" id="ckDesc">실제 결제가 청구되지 않는 테스트 모드입니다. 나중에 토스페이먼츠·포트원 또는 앱스토어 IAP를 연결해 사용할 수 있어요.</div>
+          <div class="ov-btn-row">
+            <button class="ov-btn alt" id="ckCancelBtn" type="button">취소</button>
+            <button class="ov-btn" id="ckConfirmBtn" type="button">테스트 결제 승인</button>
+          </div>
+        </div>
+
+        <div class="fx-layer" id="fxLayer"></div>
+        <div class="level-banner" id="levelBanner">LEVEL UP!</div>
+      </main>
+    </div>
+
+    <div class="right-col">
+      <section class="dock" aria-label="상점 및 기록">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" type="button" data-tab="upg">강화</button>
+          <button class="tab-btn" type="button" data-tab="ach">업적<span class="tab-dot" id="achDot"></span></button>
+          <button class="tab-btn" type="button" data-tab="skin">스킨</button>
+          <button class="tab-btn" type="button" data-tab="prestige">발전소<span class="tab-dot" id="prestigeDot"></span></button>
+          <button class="tab-btn shop-tab" type="button" data-tab="shop">상점</button>
+        </div>
+
+        <div class="tab-pane active" id="pane-upg">
+          <div class="upgrades">
+            <button class="upg-btn" id="upgOutputBtn" type="button">
+              <div class="upg-top">
+                <span class="upg-title">출력 증폭</span>
+                <span class="upg-lv" id="upgOutputLv">Lv.1</span>
+              </div>
+              <div class="upg-desc" id="upgOutputDesc">기본 +1⚡/탭</div>
+              <div class="upg-cost" id="upgOutputCost">⚡ 25</div>
+            </button>
+
+            <button class="upg-btn" id="upgAutoBtn" type="button">
+              <div class="upg-top">
+                <span class="upg-title">자동 꽂뽑기</span>
+                <span class="upg-lv" id="upgAutoLv">Lv.0</span>
+              </div>
+              <div class="upg-desc" id="upgAutoDesc">자동 작동 대기</div>
+              <div class="upg-cost" id="upgAutoCost">⚡ 40</div>
+            </button>
+
+            <button class="upg-btn" id="upgOutletsBtn" type="button">
+              <div class="upg-top">
+                <span class="upg-title">멀티탭 증설</span>
+                <span class="upg-lv" id="upgOutletsLv">1구</span>
+              </div>
+              <div class="upg-desc" id="upgOutletsDesc">황금 확률 UP</div>
+              <div class="upg-cost" id="upgOutletsCost">⚡ 120</div>
+            </button>
+
+            <button class="upg-btn" id="upgFeverBtn" type="button">
+              <div class="upg-top">
+                <span class="upg-title">과열 쿨러</span>
+                <span class="upg-lv" id="upgFeverLv">Lv.1</span>
+              </div>
+              <div class="upg-desc" id="upgFeverDesc">피버 3x · 7초</div>
+              <div class="upg-cost" id="upgFeverCost">⚡ 90</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="pane-ach"><div class="list-grid" id="achList"></div></div>
+        <div class="tab-pane" id="pane-skin"><div class="skin-grid" id="skinList"></div></div>
+
+        <div class="tab-pane" id="pane-prestige">
+          <div class="prestige-box">
+            <div class="prestige-title">발전소 재건 (환생)</div>
+            <div class="prestige-desc" id="prestigeDesc">
+              Lv.12 이상 달성 시 현재 전력·레벨·업그레이드를 초기화하고 <b>영구 배율 코어(+50%/개)</b>를 획득합니다.
+              스킨·업적·최고 기록은 그대로 유지됩니다!
+            </div>
+            <button class="prestige-btn" id="prestigeBtn" type="button" disabled>Lv.12부터 가능</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="pane-shop">
+          <div class="shop-note">테스트 결제 모드 (실제 청구 없음) · 배포 후 PG / 인앱결제 키 연결용 어댑터 내장</div>
+          <div class="shop-grid" id="shopGrid"></div>
+        </div>
+      </section>
+
+      <div class="ad-banner" id="adBanner" role="button" tabindex="0">광고 배너 자리 (AdSense/AdMob 연동 가능) · 탭하면 광고 제거 상점 열기</div>
+
+      <section class="stats-strip" aria-label="누적 기록">
+        <div class="stat-box">
+          <div class="stat-k" id="statK1">총 왕복</div>
+          <div class="stat-v" id="statV1">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k" id="statK2">최고 콤보</div>
+          <div class="stat-v" id="statV2">x1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k" id="statK3">최고 속도</div>
+          <div class="stat-v" id="statV3">0/분</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">복사 완료!</div>
+
+<script>
+(() => {
+  const KEYS = {
+    power: 'plug_power',
+    level: 'plug_level',
+    levelXp: 'plug_level_xp',
+    cycles: 'plug_cycles',
+    bestCombo: 'plug_best_combo',
+    upgOutput: 'plug_upg_output',
+    upgAuto: 'plug_upg_auto',
+    bestCpm: 'plug_best_cpm',
+    muted: 'plug_muted',
+    outlets: 'plug_outlets',
+    feverLv: 'plug_fever_lv',
+    feverCount: 'plug_fever_count',
+    breakerCount: 'plug_breaker_count',
+    skin: 'plug_skin',
+    cores: 'plug_cores',
+    blitzBest: 'plug_blitz_best',
+    reflexBest: 'plug_reflex_best',
+    lastSeen: 'plug_last_seen',
+    noAds: 'plug_iap_noads',
+    boost2x: 'plug_iap_2x',
+    vipSkins: 'plug_iap_vipskins',
+    claimedPrefix: 'plug_ach_'
+  };
+
+  const RANKS = [
+    '동네 충전기', '멀티탭 수집가', '고속 어댑터', '두꺼비집 파괴자',
+    '아파트 배전반', '동네 변전소장', '송전탑 히어로', '수력 발전소',
+    '원자력 코어', '번개의 신', '초전도체 마스터'
+  ];
+
+  const SKINS = [
+    { id: 'classic', name: '안전 블랙', body: '#22262C', inner: '#2C323B', bolt: '#FFD426', req: () => true, label: '기본 지급' },
+    { id: 'hazard', name: '옐로 공구', body: '#FFB800', inner: '#FFD426', bolt: '#181A1F', req: () => level >= 3 || cores >= 1, label: 'Lv.3 해금' },
+    { id: 'cobalt', name: '네온 블루', body: '#0057FF', inner: '#2B7BFF', bolt: '#7CF9FF', req: () => cycles >= 50 || cores >= 1, label: '50왕복 해금' },
+    { id: 'crimson', name: '레이싱 레드', body: '#D92626', inner: '#F24C4C', bolt: '#FFE047', req: () => feverCount >= 2, label: '피버 2회' },
+    { id: 'gold', name: '크롬 골드', body: '#B8860B', inner: '#F4C430', bolt: '#FFFFFF', req: () => outlets >= 4 || cores >= 1, label: '4구 멀티탭' },
+    { id: 'mint', name: '게이밍 민트', body: '#00A878', inner: '#2DD4A3', bolt: '#FFF67A', req: () => bestCombo >= 10, label: '콤보 x10' },
+    { id: 'plasma', name: '플라즈마 보라', body: '#5B21B6', inner: '#8B5CF6', bolt: '#F0ABFC', req: () => cores >= 1, label: '환생 1회' },
+    { id: 'magma', name: '마그마 코어', body: '#7F1D1D', inner: '#EA580C', bolt: '#FEF08A', req: () => blitzBest >= 4000, label: '타임어택 4K' },
+    { id: 'diamond', name: '다이아 크롬', body: '#0EA5E9', inner: '#E0F2FE', bolt: '#FFFFFF', req: () => vipSkinsOwned, label: 'VIP 스킨팩' },
+    { id: 'rose', name: '로즈 골드 VIP', body: '#9D174D', inner: '#F472B6', bolt: '#FEF08A', req: () => vipSkinsOwned, label: 'VIP 스킨팩' }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: 'c10', name: '워밍업 완료', desc: '총 왕복 10회 달성', reward: 60, check: () => cycles >= 10 },
+    { id: 'c50', name: '손가락 모터', desc: '총 왕복 50회 달성', reward: 200, check: () => cycles >= 50 },
+    { id: 'c150', name: '콘센트 장인', desc: '총 왕복 150회 달성', reward: 600, check: () => cycles >= 150 },
+    { id: 'k8', name: '불꽃 연타', desc: '콤보 x8 달성', reward: 160, check: () => bestCombo >= 8 },
+    { id: 'm2', name: '멀티탭 입문', desc: '2구 이상 확장', reward: 130, check: () => outlets >= 2 },
+    { id: 'm4', name: '4구 풀세트', desc: '4구 멀티탭 완성', reward: 700, check: () => outlets >= 4 },
+    { id: 'f1', name: '첫 과열 피버', desc: '피버 타임 1회 진입', reward: 150, check: () => feverCount >= 1 },
+    { id: 'b1', name: '두꺼비집 수리공', desc: '차단기 1회 복구', reward: 250, check: () => breakerCount >= 1 },
+    { id: 'bl1', name: '스피드러너', desc: '타임어택 2,500점', reward: 300, check: () => blitzBest >= 2500 },
+    { id: 'rf1', name: '빛의 반사신경', desc: '반사신경 15연속', reward: 300, check: () => reflexBest >= 15 },
+    { id: 'lv10', name: '변전소 소장', desc: 'Lv.10 돌파', reward: 1000, check: () => level >= 10 },
+    { id: 'pr1', name: '발전소 재건', desc: '코어 1개 이상 보유', reward: 1500, check: () => cores >= 1 }
+  ];
+
+  function readNum(k, fallback) {
+    try {
+      const v = localStorage.getItem(k);
+      if (v === null) return fallback;
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    } catch { return fallback; }
+  }
+  function readStr(k, fallback) {
+    try {
+      const v = localStorage.getItem(k);
+      return v === null ? fallback : v;
+    } catch { return fallback; }
+  }
+  function saveKey(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch {}
+  }
+  function isClaimed(id) { return readStr(KEYS.claimedPrefix + id, '0') === '1'; }
+
+  // Persistent State
+  let power = readNum(KEYS.power, 0);
+  let level = Math.max(1, readNum(KEYS.level, 1));
+  let levelXp = readNum(KEYS.levelXp, 0);
+  let cycles = readNum(KEYS.cycles, 0);
+  let bestCombo = Math.max(1, readNum(KEYS.bestCombo, 1));
+  let upgOutput = Math.max(1, readNum(KEYS.upgOutput, 1));
+  let upgAuto = readNum(KEYS.upgAuto, 0);
+  let bestCpm = readNum(KEYS.bestCpm, 0);
+  let muted = readStr(KEYS.muted, '0') === '1';
+  let outlets = Math.min(4, Math.max(1, readNum(KEYS.outlets, 1)));
+  let feverLv = Math.max(1, readNum(KEYS.feverLv, 1));
+  let feverCount = readNum(KEYS.feverCount, 0);
+  let breakerCount = readNum(KEYS.breakerCount, 0);
+  let skinId = readStr(KEYS.skin, 'classic');
+  let cores = readNum(KEYS.cores, 0);
+  let blitzBest = readNum(KEYS.blitzBest, 0);
+  let reflexBest = readNum(KEYS.reflexBest, 0);
+  let noAdsOwned = readStr(KEYS.noAds, '0') === '1';
+  let boost2xOwned = readStr(KEYS.boost2x, '0') === '1';
+  let vipSkinsOwned = readStr(KEYS.vipSkins, '0') === '1';
+  let pendingProduct = null;
+
+  const SHOP_PRODUCTS = [
+    { id: 'no_ads', name: '광고 제거 패스', desc: '하단 배너 영구 제거 + VIP 배지', price: '₩2,900', owned: () => noAdsOwned, onBuy: () => { noAdsOwned = true; saveKey(KEYS.noAds, '1'); } },
+    { id: 'boost_2x', name: '영구 2× 부스터', desc: '모든 탭 전력 영구 2배 (코어와 중복!)', price: '₩4,900', owned: () => boost2xOwned, onBuy: () => { boost2xOwned = true; saveKey(KEYS.boost2x, '1'); } },
+    { id: 'power_pack', name: '전력 폭탄 팩', desc: '즉시 대량 ⚡ 지급 (반복 구매 가능)', price: '₩1,900', owned: () => false, onBuy: () => { const bonus = Math.max(5000, baseGain() * 400); power += bonus; saveKey(KEYS.power, power); showBanner(`+${fmt(bonus)} ⚡ 충전!`); } },
+    { id: 'vip_skins', name: 'VIP 스킨팩', desc: '다이아 크롬 + 로즈 골드 스킨 즉시 해금', price: '₩3,900', owned: () => vipSkinsOwned, onBuy: () => { vipSkinsOwned = true; saveKey(KEYS.vipSkins, '1'); } }
+  ];
+
+  // Billing adapter hook: replace requestPurchase() with Toss Payments / PortOne / Capacitor IAP in production
+  window.PLUG_BILLING = {
+    mode: 'test',
+    products: SHOP_PRODUCTS.map((p) => ({ id: p.id, name: p.name, price: p.price })),
+    requestPurchase(product, onSuccess) {
+      pendingProduct = { product, onSuccess };
+      $('ckPrice').textContent = `${product.name} · ${product.price}`;
+      $('ckDesc').textContent = '실제 요금이 청구되지 않는 테스트 결제 모드입니다. 출시 시 window.PLUG_BILLING.requestPurchase()에 토스페이먼츠·포트원 또는 앱스토어 IAP를 연결하세요.';
+      $('checkoutOverlay').classList.add('open');
+    }
+  };
+
+  // Runtime State
+  let mode = 'classic'; // classic | blitz | reflex
+  let slotPlugged = [false, false, false, false];
+  let goldenSlot = -1;
+  let goldenUntil = 0;
+  let combo = 1;
+  let lastActionTime = 0;
+  let heat = 0;
+  let feverUntil = 0;
+  let breakerOpen = false;
+  let nextBreakerAt = cycles + 28;
+  let actionTimestamps = [];
+  let resetArmed = false;
+  let resetTimerId = null;
+
+  // Arcade mode states
+  let arcadeRunning = false;
+  let blitzScore = 0;
+  let blitzEnd = 0;
+  let reflexStreak = 0;
+  let reflexTarget = -1;
+  let reflexDeadline = 0;
+  let reflexLimitMs = 1500;
+  let lastArcadeSummary = '';
+
+  // Web Audio Foley Synth (safe guard where AudioContext is absent)
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function beep(kind) {
+    if (muted || !AC) return;
+    try {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (kind === 'level' || kind === 'jackpot') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(kind === 'jackpot' ? 420 : 520, now);
+        osc.frequency.exponentialRampToValueAtTime(kind === 'jackpot' ? 1280 : 1040, now + 0.16);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+        osc.start(now); osc.stop(now + 0.28);
+      } else if (kind === 'crit') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (kind === 'miss') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.19);
+      } else if (kind === 'plug') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(170 + Math.min(level * 18, 280), now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.05);
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.start(now); osc.stop(now + 0.07);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.05);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now); osc.stop(now + 0.065);
+      }
+    } catch {}
+  }
+
+  function vibrate(ms) { try { navigator.vibrate?.(ms); } catch {} }
+
+  // Math
+  function coreMult() { return 1 + cores * 0.5; }
+  function isFeverActive() { return mode === 'classic' && performance.now() < feverUntil; }
+  function xpNeeded(lv) { return 5 + Math.floor(lv * 1.8); }
+  function animSpeedMs(lv) {
+    if (mode !== 'classic') return 70;
+    const base = Math.max(48, Math.round(220 * Math.pow(0.88, lv - 1)));
+    return isFeverActive() ? Math.max(36, Math.round(base * 0.72)) : base;
+  }
+  function speedMultiplier(lv) {
+    return (220 / Math.max(48, Math.round(220 * Math.pow(0.88, lv - 1)))).toFixed(1);
+  }
+  function comboWindowMs(lv) { return Math.max(700, Math.round(1900 * Math.pow(0.94, lv - 1))); }
+  function baseGain() { return Math.max(1, Math.round((upgOutput + Math.floor((level - 1) * 0.65)) * coreMult() * (boost2xOwned ? 2 : 1))); }
+  function feverMult() { return 2 + feverLv; }
+  function feverDurationMs() { return (6 + feverLv) * 1000; }
+  function outputCost() { return Math.round(25 * Math.pow(1.62, upgOutput - 1)); }
+  function autoCost() { return Math.round(40 * Math.pow(1.72, upgAuto)); }
+  function outletCost() { return outlets >= 4 ? 0 : [0, 120, 480, 1600][outlets]; }
+  function feverCost() { return Math.round(90 * Math.pow(1.85, feverLv - 1)); }
+  function autoIntervalMs() {
+    if (upgAuto <= 0) return 0;
+    const levelBoost = Math.max(0.45, Math.pow(0.93, level - 1));
+    const feverBoost = isFeverActive() ? 0.55 : 1;
+    return Math.max(105, Math.round((1250 / (1 + (upgAuto - 1) * 0.48)) * levelBoost * feverBoost));
+  }
+  function prestigeGain() { return level >= 12 ? Math.max(1, Math.floor((level - 10) / 2)) : 0; }
+  function currentSkin() { return SKINS.find((s) => s.id === skinId && s.req()) || SKINS[0]; }
+  function activeOutletCount() { return mode === 'classic' ? outlets : 4; }
+  function fmt(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+    return Math.floor(n).toLocaleString('ko-KR');
+  }
+  function blitzGrade(score) {
+    if (score >= 9000) return '⚡GOD';
+    if (score >= 6000) return 'SS';
+    if (score >= 4000) return 'S';
+    if (score >= 2500) return 'A';
+    if (score >= 1200) return 'B';
+    if (score >= 500) return 'C';
+    return 'D';
+  }
+
+  // DOM helpers
+  const $ = (id) => document.getElementById(id);
+  const strip = $('strip');
+  const stage = $('stage');
+  const fxLayer = $('fxLayer');
+  const arcSvg = $('arcSvg');
+  const levelBanner = $('levelBanner');
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function buildStrip() {
+    const cnt = activeOutletCount();
+    strip.className = `strip count-${cnt}`;
+    strip.innerHTML = '';
+    const skin = currentSkin();
+    for (let i = 0; i < cnt; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'slot';
+      btn.dataset.slot = String(i);
+      btn.setAttribute('aria-label', `${i + 1}번 콘센트`);
+      btn.innerHTML = `
+        <div class="well">
+          <div class="clip top"></div>
+          <div class="hole"></div>
+          <div class="hole"></div>
+          <div class="clip bot"></div>
+        </div>
+        <div class="plug" aria-hidden="true">
+          <svg viewBox="0 0 128 128">
+            <path d="M64 100 C64 128, 92 138, 112 158" fill="none" stroke="#181A1F" stroke-width="14" stroke-linecap="round"/>
+            <g class="pins-group">
+              <rect x="37" y="42" width="12" height="24" rx="6" fill="#C9D1DC" stroke="#181A1F" stroke-width="2.5"/>
+              <rect x="79" y="42" width="12" height="24" rx="6" fill="#C9D1DC" stroke="#181A1F" stroke-width="2.5"/>
+            </g>
+            <circle cx="64" cy="64" r="46" fill="${skin.body}" stroke="#181A1F" stroke-width="4"/>
+            <circle cx="64" cy="64" r="34" fill="${skin.inner}" stroke="rgba(255,255,255,0.24)" stroke-width="2"/>
+            <path d="M67 42 50 66h12l-3 20 19-26H66l1-18z" fill="${skin.bolt}" stroke="#181A1F" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      `;
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handleSlotTap(i, false, e.clientX, e.clientY);
+      });
+      strip.appendChild(btn);
+    }
+    syncSlotClasses();
+  }
+
+  function syncSlotClasses() {
+    const now = performance.now();
+    if (mode !== 'reflex' && goldenSlot >= 0 && now > goldenUntil) goldenSlot = -1;
+    const nodes = strip.querySelectorAll('.slot');
+    nodes.forEach((node, idx) => {
+      node.classList.toggle('plugged', !!slotPlugged[idx]);
+      const isGold = mode !== 'reflex' && idx === goldenSlot;
+      const isTarget = mode === 'reflex' && arcadeRunning && idx === reflexTarget;
+      node.classList.toggle('golden', isGold);
+      node.classList.toggle('target', isTarget);
+
+      const oldTag = node.querySelector('.gold-tag');
+      if (isGold && (!oldTag || oldTag.classList.contains('blue'))) {
+        oldTag?.remove();
+        const tag = document.createElement('span');
+        tag.className = 'gold-tag';
+        tag.textContent = '5× 찬스!';
+        node.appendChild(tag);
+      } else if (isTarget && (!oldTag || !oldTag.classList.contains('blue'))) {
+        oldTag?.remove();
+        const tag = document.createElement('span');
+        tag.className = 'gold-tag blue';
+        tag.textContent = '여기!';
+        node.appendChild(tag);
+      } else if (!isGold && !isTarget && oldTag) {
+        oldTag.remove();
+      }
+    });
+  }
+
+  // Jagged SVG Lightning Arc between two points
+  function flashArc() {
+    const x1 = 40 + Math.random() * 140;
+    const y1 = 40 + Math.random() * 140;
+    const x2 = 220 + Math.random() * 140;
+    const y2 = 100 + Math.random() * 160;
+    const pts = [[x1, y1]];
+    const segs = 5;
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      pts.push([
+        x1 + (x2 - x1) * t + (Math.random() - 0.5) * 44,
+        y1 + (y2 - y1) * t + (Math.random() - 0.5) * 44
+      ]);
+    }
+    pts.push([x2, y2]);
+    const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#FFF700');
+    path.setAttribute('stroke-width', '5');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    arcSvg.appendChild(path);
+    setTimeout(() => path.remove(), 140);
+  }
+
+  function spawnFx(x, y, text, sparksCount, styleClass = '') {
+    const el = document.createElement('div');
+    el.className = 'float-bolt' + (styleClass ? ' ' + styleClass : '');
+    el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 680);
+    for (let i = 0; i < sparksCount; i++) {
+      const s = document.createElement('div');
+      s.className = 'spark-dot';
+      const angle = (Math.PI * 2 * i) / sparksCount + (Math.random() - 0.5) * 0.45;
+      const dist = (styleClass === 'crit' ? 48 : 30) + Math.random() * 54;
+      s.style.left = `${x}px`;
+      s.style.top = `${y}px`;
+      s.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      s.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+      if (styleClass === 'crit') s.style.background = '#FFF700';
+      fxLayer.appendChild(s);
+      setTimeout(() => s.remove(), 420);
+    }
+  }
+
+  function showBanner(text) {
+    levelBanner.textContent = text;
+    levelBanner.classList.remove('show');
+    void levelBanner.offsetWidth;
+    levelBanner.classList.add('show');
+  }
+  function triggerShake() {
+    document.body.classList.remove('shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake');
+  }
+
+  function maybeSpawnGolden() {
+    if (goldenSlot >= 0) return;
+    const cnt = activeOutletCount();
+    const chance = mode === 'blitz' ? 0.22 : (cnt === 1 ? 0.04 : 0.08 + cnt * 0.025);
+    if (Math.random() < chance) {
+      goldenSlot = Math.floor(Math.random() * cnt);
+      goldenUntil = performance.now() + (mode === 'blitz' ? 1800 : 2600);
+    }
+  }
+
+  function startFever() {
+    feverUntil = performance.now() + feverDurationMs();
+    heat = 100;
+    feverCount += 1;
+    saveKey(KEYS.feverCount, feverCount);
+    showBanner(`피버 타임! ${feverMult()}x ⚡`);
+    beep('jackpot');
+    triggerShake();
+    flashArc();
+    vibrate(25);
+    restartAutoLoop();
+  }
+
+  // Mode handling
+  function openModeIntro() {
+    arcadeRunning = false;
+    $('moScore').style.display = 'none';
+    $('moGrade').style.display = 'none';
+    $('moCopyBox').classList.remove('show');
+    $('moStartBtn').textContent = '시작하기';
+    if (mode === 'blitz') {
+      $('moTitle').textContent = '30초 타임어택';
+      $('moSub').textContent = `4구 멀티탭을 30초 동안 미친 듯이 꽂고 뽑으세요! 최고 기록: ${fmt(blitzBest)}점 (${blitzGrade(blitzBest)})`;
+    } else if (mode === 'reflex') {
+      $('moTitle').textContent = '반사신경 테스트';
+      $('moSub').textContent = `파랗게 빛나는 콘센트만 시간 안에 정확히 탭하세요! 최고 연속: ${reflexBest}회`;
+    }
+    $('modeOverlay').classList.add('open');
+  }
+
+  function startArcade() {
+    $('modeOverlay').classList.remove('open');
+    slotPlugged = [false, false, false, false];
+    goldenSlot = -1;
+    combo = 1;
+    arcadeRunning = true;
+    if (mode === 'blitz') {
+      blitzScore = 0;
+      blitzEnd = performance.now() + 30000;
+      maybeSpawnGolden();
+    } else if (mode === 'reflex') {
+      reflexStreak = 0;
+      reflexLimitMs = 1550;
+      pickNextReflex();
+    }
+    beep('level');
+    buildStrip();
+    render();
+  }
+
+  function pickNextReflex() {
+    let next = Math.floor(Math.random() * 4);
+    if (next === reflexTarget) next = (next + 1) % 4;
+    reflexTarget = next;
+    reflexLimitMs = Math.max(460, Math.round(1550 * Math.pow(0.93, reflexStreak)));
+    reflexDeadline = performance.now() + reflexLimitMs;
+    syncSlotClasses();
+  }
+
+  function finishBlitz() {
+    arcadeRunning = false;
+    const isNew = blitzScore > blitzBest;
+    if (isNew) {
+      blitzBest = blitzScore;
+      saveKey(KEYS.blitzBest, blitzBest);
+    }
+    const g = blitzGrade(blitzScore);
+    lastArcadeSummary = `[콘센트 꽂뽑기 30초 타임어택]\n점수: ${fmt(blitzScore)}점 (등급 ${g})${isNew ? ' ★신기록!' : ''}`;
+    $('moTitle').textContent = isNew ? '신기록 달성!' : '타임오버!';
+    $('moScore').textContent = fmt(blitzScore) + '점';
+    $('moScore').style.display = 'block';
+    $('moGrade').textContent = g;
+    $('moGrade').style.display = 'inline-block';
+    $('moSub').textContent = `최고 기록: ${fmt(blitzBest)}점 · 아래 텍스트를 길게 눌러 복사하세요!`;
+    $('moCopyBox').textContent = lastArcadeSummary;
+    $('moCopyBox').classList.add('show');
+    $('moStartBtn').textContent = '다시 도전';
+    $('modeOverlay').classList.add('open');
+    beep('jackpot');
+    render();
+  }
+
+  function finishReflex(reason) {
+    arcadeRunning = false;
+    reflexTarget = -1;
+    const isNew = reflexStreak > reflexBest;
+    if (isNew) {
+      reflexBest = reflexStreak;
+      saveKey(KEYS.reflexBest, reflexBest);
+    }
+    lastArcadeSummary = `[콘센트 꽂뽑기 반사신경]\n연속 성공: ${reflexStreak}회${isNew ? ' ★신기록!' : ''}`;
+    $('moTitle').textContent = isNew ? '반사신경 신기록!' : reason;
+    $('moScore').textContent = `${reflexStreak}연속`;
+    $('moScore').style.display = 'block';
+    $('moGrade').textContent = reflexStreak >= 25 ? '⚡GOD' : reflexStreak >= 15 ? 'S' : reflexStreak >= 8 ? 'A' : 'B';
+    $('moGrade').style.display = 'inline-block';
+    $('moSub').textContent = `최고 기록: ${reflexBest}연속 · 아래 텍스트를 길게 눌러 복사하세요!`;
+    $('moCopyBox').textContent = lastArcadeSummary;
+    $('moCopyBox').classList.add('show');
+    $('moStartBtn').textContent = '다시 도전';
+    $('modeOverlay').classList.add('open');
+    beep('miss');
+    syncSlotClasses();
+    render();
+  }
+
+  function switchMode(newMode) {
+    if (mode === newMode) return;
+    mode = newMode;
+    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === newMode));
+    slotPlugged = [false, false, false, false];
+    goldenSlot = -1;
+    reflexTarget = -1;
+    document.body.classList.remove('fever');
+    $('breakerPop').classList.remove('open');
+    breakerOpen = false;
+    if (mode === 'classic') {
+      arcadeRunning = false;
+      $('modeOverlay').classList.remove('open');
+      restartAutoLoop();
+    } else {
+      clearInterval(autoTimer);
+      openModeIntro();
+    }
+    buildStrip();
+    render();
+  }
+
+  // Main Tap Handler
+  function handleSlotTap(idx, isAuto = false, clientX = null, clientY = null) {
+    const now = performance.now();
+    const stageRect = stage.getBoundingClientRect();
+    let fxX = stageRect.width / 2;
+    let fxY = stageRect.height / 2;
+    if (clientX !== null && clientY !== null) {
+      fxX = clientX - stageRect.left;
+      fxY = clientY - stageRect.top;
+    } else {
+      const slotEl = strip.querySelector(`[data-slot="${idx}"]`);
+      if (slotEl) {
+        const r = slotEl.getBoundingClientRect();
+        fxX = r.left - stageRect.left + r.width / 2;
+        fxY = r.top - stageRect.top + r.height / 2;
+      }
+    }
+
+    // REFLEX MODE
+    if (mode === 'reflex') {
+      if (!arcadeRunning) return;
+      if (idx === reflexTarget) {
+        slotPlugged[idx] = !slotPlugged[idx];
+        reflexStreak += 1;
+        beep('crit');
+        flashArc();
+        spawnFx(fxX, fxY, `${reflexStreak}연속!`, 8, 'crit');
+        vibrate(12);
+        pickNextReflex();
+        render();
+      } else {
+        spawnFx(fxX, fxY, 'MISS!', 4, 'miss');
+        finishReflex('감전 실패!');
+      }
+      return;
+    }
+
+    // BLITZ MODE
+    if (mode === 'blitz') {
+      if (!arcadeRunning) return;
+      slotPlugged[idx] = !slotPlugged[idx];
+      const isCrit = idx === goldenSlot && now <= goldenUntil;
+      if (isCrit) goldenSlot = -1;
+      if (lastActionTime && now - lastActionTime <= 900) {
+        combo = Math.min(20, combo + 1);
+      } else {
+        combo = 1;
+      }
+      lastActionTime = now;
+      const pts = Math.round((10 + combo * 2) * (isCrit ? 5 : 1));
+      blitzScore += pts;
+      beep(isCrit ? 'crit' : slotPlugged[idx] ? 'plug' : 'unplug');
+      if (isCrit) { flashArc(); triggerShake(); vibrate(18); }
+      maybeSpawnGolden();
+      spawnFx(fxX, fxY, (isCrit ? 'CRIT ' : '') + `+${pts}`, isCrit ? 12 : 4, isCrit ? 'crit' : '');
+      render();
+      return;
+    }
+
+    // CLASSIC IDLE MODE
+    if (breakerOpen) return;
+    slotPlugged[idx] = !slotPlugged[idx];
+    const isPlug = slotPlugged[idx];
+    const isCrit = idx === goldenSlot && now <= goldenUntil;
+    if (isCrit) goldenSlot = -1;
+
+    if (lastActionTime && now - lastActionTime <= comboWindowMs(level)) {
+      combo = Math.min(12, combo + 1);
+    } else if (!isAuto) {
+      combo = 1;
+    }
+    lastActionTime = now;
+    if (combo > bestCombo) {
+      bestCombo = combo;
+      saveKey(KEYS.bestCombo, bestCombo);
+    }
+
+    if (!isFeverActive()) {
+      heat = Math.min(100, heat + (isCrit ? 18 : isAuto ? 2.5 : 8.5));
+      if (heat >= 100) startFever();
+    }
+
+    const comboMult = combo >= 8 ? 2.5 : combo >= 5 ? 1.8 : 1;
+    const fevMult = isFeverActive() ? feverMult() : 1;
+    const critMult = isCrit ? 5 : 1;
+    const gain = Math.max(1, Math.round(baseGain() * comboMult * fevMult * critMult * (isPlug ? 1.2 : 1)));
+    power += gain;
+    saveKey(KEYS.power, power);
+    saveKey(KEYS.lastSeen, Date.now());
+
+    if (!isPlug) {
+      cycles += 1;
+      levelXp += 1;
+      saveKey(KEYS.cycles, cycles);
+
+      actionTimestamps.push(now);
+      while (actionTimestamps.length && now - actionTimestamps[0] > 10000) actionTimestamps.shift();
+      const cpm = Math.round(actionTimestamps.length * 6);
+      if (cpm > bestCpm) {
+        bestCpm = cpm;
+        saveKey(KEYS.bestCpm, bestCpm);
+      }
+
+      const need = xpNeeded(level);
+      if (levelXp >= need) {
+        levelXp = 0;
+        level += 1;
+        power += level * 8;
+        saveKey(KEYS.level, level);
+        saveKey(KEYS.power, power);
+        showBanner(`Lv.${level} 돌파! 속도 UP ⚡`);
+        beep('level');
+        triggerShake();
+        flashArc();
+        restartAutoLoop();
+      }
+      saveKey(KEYS.levelXp, levelXp);
+
+      if (cycles >= nextBreakerAt && !breakerOpen) {
+        nextBreakerAt = cycles + 32 + Math.floor(Math.random() * 18);
+        breakerOpen = true;
+        $('breakerPop').classList.add('open');
+        vibrate(40);
+      } else {
+        maybeSpawnGolden();
+      }
+    }
+
+    if (!isAuto) {
+      beep(isCrit ? 'crit' : isPlug ? 'plug' : 'unplug');
+      if (isCrit || isFeverActive()) {
+        flashArc();
+        triggerShake();
+        vibrate(isCrit ? 18 : 8);
+      }
+    }
+    spawnFx(fxX, fxY, (isCrit ? 'CRIT ' : '') + `+${fmt(gain)}⚡`, isCrit ? 14 : (isPlug ? 6 : 3), isCrit ? 'crit' : '');
+    render();
+  }
+
+  // Render lists
+  function renderAchievements() {
+    const host = $('achList');
+    let readyCount = 0;
+    host.innerHTML = '';
+    ACHIEVEMENTS.forEach((a) => {
+      const done = isClaimed(a.id);
+      const ready = !done && a.check();
+      if (ready) readyCount++;
+      const row = document.createElement('div');
+      row.className = 'ach-row';
+      row.innerHTML = `<div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc} · 보상 ⚡${a.reward}</div></div>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'claim-btn' + (done ? ' done' : ready ? '' : ' locked');
+      btn.textContent = done ? '완료' : ready ? '받기' : '진행중';
+      btn.disabled = !ready;
+      btn.addEventListener('click', () => {
+        if (!ready) return;
+        saveKey(KEYS.claimedPrefix + a.id, '1');
+        power += a.reward;
+        saveKey(KEYS.power, power);
+        beep('jackpot');
+        showBanner(`+${a.reward} ⚡ 보너스!`);
+        render();
+      });
+      row.appendChild(btn);
+      host.appendChild(row);
+    });
+    $('achDot').classList.toggle('show', readyCount > 0);
+  }
+
+  function renderSkins() {
+    const host = $('skinList');
+    host.innerHTML = '';
+    SKINS.forEach((s) => {
+      const unlocked = s.req();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'skin-card' + (skinId === s.id ? ' selected' : '');
+      btn.disabled = !unlocked;
+      btn.innerHTML = `
+        <span class="skin-swatch" style="background:${s.body};box-shadow:inset 0 0 0 4px ${s.inner}"></span>
+        <span class="skin-meta">
+          <span class="skin-name">${s.name}</span>
+          <span class="skin-req">${unlocked ? (skinId === s.id ? '장착중' : '선택') : s.label}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        if (!unlocked) return;
+        skinId = s.id;
+        saveKey(KEYS.skin, skinId);
+        beep('plug');
+        buildStrip();
+        renderSkins();
+      });
+      host.appendChild(btn);
+    });
+  }
+
+  function render() {
+    const speed = animSpeedMs(level);
+    document.documentElement.style.setProperty('--anim-speed', speed + 'ms');
+
+    const rankIdx = Math.min(RANKS.length - 1, Math.floor((level - 1) / 2) + Math.min(2, cores));
+    $('rankLabel').textContent = RANKS[rankIdx] + (cores > 0 ? ` · 영구 ${coreMult().toFixed(1)}x` : '');
+
+    $('coreBadge').textContent = `코어 ${cores}`;
+    $('coreBadge').classList.toggle('show', cores > 0);
+    $('vipBadge').classList.toggle('show', noAdsOwned || boost2xOwned || vipSkinsOwned);
+    $('adBanner').classList.toggle('hidden', noAdsOwned);
+
+    if (mode === 'blitz') {
+      $('powerVal').textContent = fmt(blitzScore);
+      $('powerUnit').textContent = '점';
+      $('levelBadge').textContent = `최고 ${fmt(blitzBest)}`;
+      const left = arcadeRunning ? Math.max(0, blitzEnd - performance.now()) : 30000;
+      $('leftMeterLabel').textContent = `남은 시간`;
+      $('leftMeterRight').textContent = `${(left / 1000).toFixed(1)}초`;
+      $('xpFill').className = 'bar-fill ' + (left < 7000 ? 'timer-low' : 'timer');
+      $('xpFill').style.width = `${(left / 30000) * 100}%`;
+      $('rightMeterLabel').textContent = `등급`;
+      $('rightMeterRight').textContent = blitzGrade(blitzScore);
+      $('heatFill').style.width = `${Math.min(100, (combo / 20) * 100)}%`;
+      $('comboChip').textContent = `콤보 x${combo}`;
+      $('comboChip').classList.toggle('combo-hot', combo >= 6);
+      $('stripChip').textContent = arcadeRunning ? '타임어택 진행중' : '대기';
+      $('stripChip').className = 'chip';
+      $('actionLabel').textContent = '30초 동안 마구 연타!';
+      $('actionSub').textContent = '황금 콘센트(5×)를 놓치지 마세요';
+      $('statK1').textContent = '현재 점수'; $('statV1').textContent = fmt(blitzScore);
+      $('statK2').textContent = '최고 기록'; $('statV2').textContent = fmt(blitzBest);
+      $('statK3').textContent = '최고 등급'; $('statV3').textContent = blitzGrade(blitzBest);
+    } else if (mode === 'reflex') {
+      $('powerVal').textContent = String(reflexStreak);
+      $('powerUnit').textContent = '연속';
+      $('levelBadge').textContent = `최고 ${reflexBest}`;
+      const left = arcadeRunning ? Math.max(0, reflexDeadline - performance.now()) : reflexLimitMs;
+      $('leftMeterLabel').textContent = `제한 시간`;
+      $('leftMeterRight').textContent = `${Math.round(left)}ms`;
+      $('xpFill').className = 'bar-fill ' + (left < 350 ? 'timer-low' : 'timer');
+      $('xpFill').style.width = `${Math.min(100, (left / reflexLimitMs) * 100)}%`;
+      $('rightMeterLabel').textContent = `난이도`;
+      $('rightMeterRight').textContent = `${reflexLimitMs}ms`;
+      $('heatFill').style.width = `${Math.min(100, reflexStreak * 4)}%`;
+      $('comboChip').textContent = `${reflexStreak}연속`;
+      $('comboChip').classList.toggle('combo-hot', reflexStreak >= 10);
+      $('stripChip').textContent = arcadeRunning ? '파란 구멍 탭!' : '대기';
+      $('stripChip').className = 'chip';
+      $('actionLabel').textContent = '파랗게 빛나는 곳만 탭!';
+      $('actionSub').textContent = '실수하면 즉시 종료 · 성공할수록 빨라짐';
+      $('statK1').textContent = '연속 성공'; $('statV1').textContent = String(reflexStreak);
+      $('statK2').textContent = '최고 기록'; $('statV2').textContent = String(reflexBest);
+      $('statK3').textContent = '반응 속도'; $('statV3').textContent = `${reflexLimitMs}ms`;
+    } else {
+      $('powerVal').textContent = fmt(power);
+      $('powerUnit').textContent = '⚡';
+      $('levelBadge').textContent = `Lv.${level} · ${speedMultiplier(level)}x`;
+      const need = xpNeeded(level);
+      $('leftMeterLabel').textContent = `${levelXp} / ${need}회`;
+      $('leftMeterRight').textContent = `${speed}ms`;
+      $('xpFill').className = 'bar-fill';
+      $('xpFill').style.width = `${Math.min(100, (levelXp / need) * 100)}%`;
+
+      const feverActive = isFeverActive();
+      document.body.classList.toggle('fever', feverActive);
+      const heatPct = feverActive ? Math.max(0, Math.round(((feverUntil - performance.now()) / feverDurationMs()) * 100)) : Math.round(heat);
+      $('rightMeterLabel').textContent = feverActive ? `피버 ${Math.ceil((feverUntil - performance.now()) / 1000)}초` : `과열 ${heatPct}%`;
+      $('rightMeterRight').textContent = `피버 ${feverMult()}x`;
+      $('heatFill').style.width = `${heatPct}%`;
+      $('heatFill').classList.toggle('fever-active', feverActive);
+
+      $('comboChip').textContent = `콤보 x${combo}`;
+      $('comboChip').classList.toggle('combo-hot', combo >= 5);
+      const stripChip = $('stripChip');
+      if (feverActive) {
+        stripChip.textContent = `${outlets}구 · 과부하 ${feverMult()}x`;
+        stripChip.className = 'chip fever-chip';
+      } else {
+        stripChip.textContent = `${outlets}구 · ${slotPlugged.slice(0, outlets).filter(Boolean).length}개 연결`;
+        stripChip.className = 'chip';
+      }
+      $('actionLabel').textContent = feverActive ? '지금 마구 연타하세요!' : (outlets > 1 ? '아무 콘센트나 탭!' : (slotPlugged[0] ? '탭해서 뽑기!' : '탭해서 꽂기!'));
+      $('actionSub').textContent = feverActive ? `모든 탭이 ${feverMult()}배 전력 지급 중` : '빛나는 황금 콘센트를 치면 5배 크리티컬';
+      $('statK1').textContent = '총 왕복'; $('statV1').textContent = fmt(cycles);
+      $('statK2').textContent = '최고 콤보'; $('statV2').textContent = `x${bestCombo}`;
+      $('statK3').textContent = '최고 속도'; $('statV3').textContent = `${bestCpm}/분`;
+    }
+
+    // Upgrades
+    const oCost = outputCost();
+    $('upgOutputLv').textContent = `Lv.${upgOutput}`;
+    $('upgOutputDesc').textContent = `기본 +${baseGain()}⚡/탭`;
+    $('upgOutputCost').textContent = `⚡ ${fmt(oCost)}`;
+    $('upgOutputBtn').disabled = power < oCost;
+
+    const aCost = autoCost();
+    $('upgAutoLv').textContent = `Lv.${upgAuto}`;
+    $('upgAutoDesc').textContent = upgAuto > 0 ? `${autoIntervalMs()}ms 자동` : '자동 작동 대기';
+    $('upgAutoCost').textContent = `⚡ ${fmt(aCost)}`;
+    $('upgAutoBtn').disabled = power < aCost;
+
+    const outCost = outletCost();
+    $('upgOutletsLv').textContent = `${outlets}구`;
+    if (outlets >= 4) {
+      $('upgOutletsDesc').textContent = '최대 확장 완료';
+      $('upgOutletsCost').textContent = 'MAX';
+      $('upgOutletsBtn').disabled = true;
+    } else {
+      $('upgOutletsDesc').textContent = `${outlets + 1}구로 확장`;
+      $('upgOutletsCost').textContent = `⚡ ${fmt(outCost)}`;
+      $('upgOutletsBtn').disabled = power < outCost;
+    }
+
+    const fCost = feverCost();
+    $('upgFeverLv').textContent = `Lv.${feverLv}`;
+    $('upgFeverDesc').textContent = `피버 ${feverMult()}x · ${Math.round(feverDurationMs() / 1000)}초`;
+    $('upgFeverCost').textContent = `⚡ ${fmt(fCost)}`;
+    $('upgFeverBtn').disabled = power < fCost;
+
+    // Prestige
+    const pGain = prestigeGain();
+    $('prestigeDot').classList.toggle('show', pGain > 0);
+    $('prestigeBtn').disabled = pGain <= 0;
+    $('prestigeBtn').textContent = pGain > 0 ? `코어 +${pGain}개 받고 재건!` : `Lv.12부터 가능 (현재 Lv.${level})`;
+    $('soundBtn').textContent = muted ? '소리 OFF' : '소리 ON';
+
+    syncSlotClasses();
+    renderAchievements();
+    renderSkins();
+    renderShop();
+  }
+
+  function renderShop() {
+    const grid = $('shopGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    SHOP_PRODUCTS.forEach((p) => {
+      const owned = p.owned();
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'shop-card' + (owned ? ' owned' : '');
+      card.disabled = owned;
+      card.innerHTML = `
+        <div class="shop-name">${p.name}</div>
+        <div class="shop-desc">${p.desc}</div>
+        <span class="shop-price">${owned ? '보유중' : p.price}</span>
+      `;
+      card.addEventListener('click', () => {
+        if (owned) return;
+        window.PLUG_BILLING.requestPurchase(p, () => {
+          p.onBuy();
+          beep('jackpot');
+          flashArc();
+          triggerShake();
+          showToast(`${p.name} 지급 완료! (테스트)`);
+          buildStrip();
+          render();
+        });
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  $('ckCancelBtn').addEventListener('click', () => {
+    pendingProduct = null;
+    $('checkoutOverlay').classList.remove('open');
+  });
+  $('ckConfirmBtn').addEventListener('click', () => {
+    const item = pendingProduct;
+    pendingProduct = null;
+    $('checkoutOverlay').classList.remove('open');
+    if (item && item.onSuccess) item.onSuccess();
+  });
+  $('adBanner').addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+    document.querySelector('.tab-btn[data-tab="shop"]').classList.add('active');
+    $('pane-shop').classList.add('active');
+  });
+
+  // Wire buttons
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+  });
+  $('moStartBtn').addEventListener('click', startArcade);
+
+  $('breakerBtn').addEventListener('click', () => {
+    if (!breakerOpen) return;
+    breakerOpen = false;
+    $('breakerPop').classList.remove('open');
+    breakerCount += 1;
+    saveKey(KEYS.breakerCount, breakerCount);
+    const jackpot = Math.max(90, Math.round(baseGain() * outlets * 22));
+    power += jackpot;
+    saveKey(KEYS.power, power);
+    showBanner(`복구 성공! +${fmt(jackpot)} ⚡`);
+    beep('jackpot'); flashArc(); triggerShake(); vibrate(30);
+    render();
+  });
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.slot') || e.target.closest('.overlay')) return;
+    if (mode === 'reflex') return;
+    const idx = Math.floor(Math.random() * activeOutletCount());
+    handleSlotTap(idx, false, e.clientX, e.clientY);
+  });
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      $(`pane-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  $('upgOutputBtn').addEventListener('click', () => {
+    const cost = outputCost(); if (power < cost) return;
+    power -= cost; upgOutput += 1;
+    saveKey(KEYS.power, power); saveKey(KEYS.upgOutput, upgOutput);
+    beep('plug'); render();
+  });
+  $('upgAutoBtn').addEventListener('click', () => {
+    const cost = autoCost(); if (power < cost) return;
+    power -= cost; upgAuto += 1;
+    saveKey(KEYS.power, power); saveKey(KEYS.upgAuto, upgAuto);
+    beep('level'); restartAutoLoop(); render();
+  });
+  $('upgOutletsBtn').addEventListener('click', () => {
+    const cost = outletCost(); if (outlets >= 4 || power < cost) return;
+    power -= cost; outlets += 1;
+    saveKey(KEYS.power, power); saveKey(KEYS.outlets, outlets);
+    beep('jackpot'); showBanner(`${outlets}구 멀티탭 완성! ⚡`);
+    buildStrip(); render();
+  });
+  $('upgFeverBtn').addEventListener('click', () => {
+    const cost = feverCost(); if (power < cost) return;
+    power -= cost; feverLv += 1;
+    saveKey(KEYS.power, power); saveKey(KEYS.feverLv, feverLv);
+    beep('level'); render();
+  });
+
+  $('prestigeBtn').addEventListener('click', () => {
+    const gain = prestigeGain();
+    if (gain <= 0) return;
+    cores += gain;
+    saveKey(KEYS.cores, cores);
+    power = 0; level = 1; levelXp = 0; upgOutput = 1; upgAuto = 0; outlets = 1; feverLv = 1;
+    heat = 0; feverUntil = 0; slotPlugged = [false, false, false, false]; goldenSlot = -1;
+    saveKey(KEYS.power, power);
+    saveKey(KEYS.level, level);
+    saveKey(KEYS.levelXp, levelXp);
+    saveKey(KEYS.upgOutput, upgOutput);
+    saveKey(KEYS.upgAuto, upgAuto);
+    saveKey(KEYS.outlets, outlets);
+    saveKey(KEYS.feverLv, feverLv);
+    showBanner(`코어 +${gain} 획득! 영구 ${coreMult().toFixed(1)}x`);
+    beep('jackpot'); flashArc(); triggerShake();
+    restartAutoLoop(); buildStrip(); render();
+  });
+
+  $('soundBtn').addEventListener('click', () => {
+    muted = !muted;
+    saveKey(KEYS.muted, muted ? '1' : '0');
+    render();
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    const btn = $('resetBtn');
+    if (!resetArmed) {
+      resetArmed = true; btn.classList.add('armed'); btn.textContent = '정말?';
+      clearTimeout(resetTimerId);
+      resetTimerId = setTimeout(() => { resetArmed = false; btn.classList.remove('armed'); btn.textContent = '초기화'; }, 2800);
+      return;
+    }
+    resetArmed = false; clearTimeout(resetTimerId);
+    btn.classList.remove('armed'); btn.textContent = '초기화';
+    power = 0; level = 1; levelXp = 0; cycles = 0; bestCombo = 1;
+    upgOutput = 1; upgAuto = 0; bestCpm = 0; outlets = 1; feverLv = 1;
+    feverCount = 0; breakerCount = 0; skinId = 'classic'; cores = 0;
+    blitzBest = 0; reflexBest = 0;
+    slotPlugged = [false, false, false, false]; goldenSlot = -1; combo = 1;
+    heat = 0; feverUntil = 0; breakerOpen = false; nextBreakerAt = 28;
+    $('breakerPop').classList.remove('open');
+    Object.keys(KEYS).forEach((k) => {
+      if (k !== 'muted' && k !== 'claimedPrefix') {
+        try { localStorage.removeItem(KEYS[k]); } catch {}
+      }
+    });
+    ACHIEVEMENTS.forEach((a) => { try { localStorage.removeItem(KEYS.claimedPrefix + a.id); } catch {} });
+    restartAutoLoop(); buildStrip(); render();
+  });
+
+  // Check offline auto earnings on startup (only if Auto >= 1 and away >= 45s)
+  function checkOfflineEarnings() {
+    if (upgAuto <= 0) return;
+    const prev = readNum(KEYS.lastSeen, 0);
+    if (!prev) return;
+    const elapsedSec = Math.min(28800, Math.floor((Date.now() - prev) / 1000)); // cap 8h
+    if (elapsedSec < 45) return;
+    const perSec = (1000 / autoIntervalMs()) * baseGain() * 0.45;
+    const earned = Math.max(10, Math.round(elapsedSec * perSec));
+    $('offGain').textContent = `+${fmt(earned)} ⚡`;
+    const mins = Math.floor(elapsedSec / 60);
+    $('offSub').textContent = `${mins >= 1 ? mins + '분' : elapsedSec + '초'} 동안 자동 꽂뽑기가 전력을 모아뒀어요!`;
+    $('offlineOverlay').classList.add('open');
+    $('offClaimBtn').onclick = () => {
+      power += earned;
+      saveKey(KEYS.power, power);
+      saveKey(KEYS.lastSeen, Date.now());
+      $('offlineOverlay').classList.remove('open');
+      beep('jackpot');
+      render();
+    };
+  }
+
+  let autoTimer = null;
+  function restartAutoLoop() {
+    clearInterval(autoTimer);
+    if (mode === 'classic' && upgAuto > 0) {
+      autoTimer = setInterval(() => {
+        if (breakerOpen || mode !== 'classic') return;
+        const target = goldenSlot >= 0 ? goldenSlot : Math.floor(Math.random() * outlets);
+        handleSlotTap(target, true);
+      }, autoIntervalMs());
+    }
+  }
+
+  let prevFever = false;
+  let lastFrame = performance.now();
+  function tick(now) {
+    const dt = now - lastFrame;
+    lastFrame = now;
+
+    if (mode === 'blitz' && arcadeRunning) {
+      const left = Math.max(0, blitzEnd - now);
+      $('leftMeterRight').textContent = `${(left / 1000).toFixed(1)}초`;
+      $('xpFill').className = 'bar-fill ' + (left < 7000 ? 'timer-low' : 'timer');
+      $('xpFill').style.width = `${(left / 30000) * 100}%`;
+      if (left <= 0) finishBlitz();
+    } else if (mode === 'reflex' && arcadeRunning) {
+      const left = Math.max(0, reflexDeadline - now);
+      $('leftMeterRight').textContent = `${Math.round(left)}ms`;
+      $('xpFill').className = 'bar-fill ' + (left < 350 ? 'timer-low' : 'timer');
+      $('xpFill').style.width = `${Math.min(100, (left / reflexLimitMs) * 100)}%`;
+      if (left <= 0) finishReflex('시간 초과!');
+    } else if (mode === 'classic') {
+      const fev = isFeverActive();
+      if (prevFever && !fev) { heat = 0; restartAutoLoop(); render(); }
+      prevFever = fev;
+      if (!fev && heat > 0) {
+        heat = Math.max(0, heat - dt * 0.0085);
+        $('heatFill').style.width = `${Math.round(heat)}%`;
+        $('rightMeterLabel').textContent = `과열 ${Math.round(heat)}%`;
+      } else if (fev) {
+        const pct = Math.max(0, Math.round(((feverUntil - now) / feverDurationMs()) * 100));
+        $('heatFill').style.width = `${pct}%`;
+        $('rightMeterLabel').textContent = `피버 ${Math.ceil((feverUntil - now) / 1000)}초`;
+      }
+      if (combo > 1 && lastActionTime && now - lastActionTime > comboWindowMs(level)) {
+        combo = 1; render();
+      }
+    }
+
+    if (mode !== 'reflex' && goldenSlot >= 0 && now > goldenUntil) {
+      goldenSlot = -1; syncSlotClasses();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  buildStrip();
+  render();
+  checkOfflineEarnings();
+  restartAutoLoop();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
